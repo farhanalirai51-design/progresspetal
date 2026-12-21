@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProgressPetal — Story studio</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{
+ --ink:#192b25;
+ --green:#135a45;
+ --line:#d9ddd6;
+ --muted:#5f6b65;
+ --paper:#fafaf6
+}
+body{
+ margin:0;
+ background:var(--paper);
+ color:var(--ink);
+ font:15px/1.5 system-ui,sans-serif
+}
+button,input,textarea{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button,a,header,.row,.brand,.tools,.palette,nav{
+ display:flex;
+ align-items:center;
+ gap:10px
+}
+#copy{white-space:nowrap}
+.row,header{justify-content:space-between}
+button,a{
+ cursor:pointer;
+ border:0;
+ background:none;
+ padding:8px 12px;
+ border-radius:9px;
+ justify-content:center;
+ color:var(--green);
+ text-decoration:none;
+ font-size:14px;
+ font-weight:600;
+ min-height:40px;
+ transition:background .18s,box-shadow .18s,transform .18s
+}
+button:hover,a:hover{background:#e4ece5}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:not-allowed}
+.primary{
+ background:var(--green);
+ color:white;
+ padding:12px 20px;
+ box-shadow:0 2px 3px #1234
+}
+.primary:hover:enabled{
+ background:#0b4132;
+ box-shadow:0 4px 10px #1233
+}
+.outline{border:1px solid var(--line);background:white}
+:focus-visible,input[type=radio]:focus-visible+span{
+ outline:3px solid #197aaf;
+ outline-offset:3px
+}
+svg{
+ width:19px;
+ height:19px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.8;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex:none
+}
+.top{
+ border-bottom:1px solid var(--line);
+ background:var(--paper);
+ z-index:2
+}
+header,main,nav,#warning{width:min(1170px,92%);margin:auto}
+header{min-height:76px}
+.brand{
+ font-size:24px;
+ font-weight:750;
+ letter-spacing:-1.15px
+}
+.brand svg{width:36px;height:36px;color:var(--green)}
+.brand span{
+ font-size:14px;
+ letter-spacing:0;
+ font-weight:500;
+ color:var(--muted);
+ border-left:1px solid var(--line);
+ padding-left:18px;
+ margin-left:8px
+}
+#save,small{
+ font-size:13px;
+ color:var(--muted);
+ font-weight:400
+}
+#save{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin-right:12px
+}
+#save:before,.live:before{
+ content:"";
+ width:8px;
+ height:8px;
+ flex:none;
+ border-radius:50%;
+ background:#338565
+}
+#save.bad:before{background:#bc5b22}
+#warning,#notice,.bad{color:#8e451a}
+#warning{padding:10px 0}
+nav,[hidden],.defs{display:none}
+main{
+ display:grid;
+ grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+ grid-template-areas:"edit art" "caption art";
+ gap:30px clamp(32px,5vw,76px);
+ margin:38px auto 64px;
+ align-items:start
+}
+#editor{grid-area:edit;min-width:0}
+h1,h2,p{margin:0}
+h1,h2{letter-spacing:-.045em;line-height:1.2}
+h1{font-size:31px}
+h2{font-size:22px}
+#demo{
+ background:#f4ebcd;
+ color:#755412;
+ font-size:12px;
+ padding:5px 11px;
+ font-weight:650;
+ border-radius:20px
+}
+.field{display:block;margin-top:20px}
+.field>.row{
+ margin-bottom:7px;
+ font-weight:620;
+ font-size:14px
+}
+.label,.live{
+ display:inline-flex;
+ align-items:center;
+ gap:8px
+}
+.label svg{color:var(--green);width:17px;height:17px}
+.count{font-variant-numeric:tabular-nums;font-size:12px}
+input[type=text],textarea{
+ display:block;
+ border:1px solid #cfd6cf;
+ background:white;
+ border-radius:11px;
+ width:100%;
+ padding:12px 14px;
+ line-height:1.5;
+ box-shadow:0 1px 2px #122b1a06;
+ transition:border-color .18s,box-shadow .18s
+}
+textarea{resize:vertical;min-height:72px}
+input::placeholder,textarea::placeholder{color:#67746f}
+input[type=text]:focus,textarea:focus{
+ border-color:var(--green);
+ outline:3px solid #31846327
+}
+#preview{
+ grid-area:art;
+ min-width:0;
+ background:#edf0e9;
+ border:1px solid #d8dfd6;
+ border-radius:22px;
+ background-image:radial-gradient(#cdd7ce .85px,transparent 1px);
+ background-size:14px 14px;
+ padding:16px clamp(18px,2.6vw,36px) 24px
+}
+.live{font-size:15px;font-weight:650}
+.live:before{
+ box-shadow:0 0 0 4px #32805e1c;
+ margin:0 4px
+}
+#preview .tools{gap:6px}
+.square{padding:8px;min-width:40px}
+canvas{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:1;
+ border-radius:13px
+}
+#card{
+ margin:14px auto 24px;
+ box-shadow:0 18px 30px -16px #173a305e,0 3px 8px #173a3015
+}
+#looks{flex-wrap:wrap;gap:18px}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+legend{
+ font-size:13px;
+ font-weight:650;
+ padding:0;
+ margin-bottom:5px
+}
+#themeName{
+ color:var(--muted);
+ font-weight:450;
+ margin-left:5px
+}
+.palette{gap:4px}
+.palette label{
+ position:relative;
+ display:grid;
+ place-items:center;
+ width:38px;
+ height:38px;
+ cursor:pointer
+}
+.palette span{
+ width:29px;
+ height:29px;
+ border-radius:50%;
+ box-shadow:inset 0 0 0 1px #182c231c;
+ transition:transform .18s,box-shadow .18s
+}
+.palette label:hover span{transform:scale(1.08)}
+.palette input:checked+span{
+ box-shadow:0 0 0 2px white,0 0 0 4px var(--ink)
+}
+.sr,.palette input{
+ position:absolute;
+ clip-path:inset(50%);
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ white-space:nowrap
+}
+#notice{margin-top:14px;font-size:14px}
+#caption{
+ grid-area:caption;
+ border-top:1px solid var(--line);
+ padding-top:22px;
+ min-width:0
+}
+#copyText{margin:10px 0}
+#mode{max-width:60%}
+#feedback{
+ font-size:14px;
+ margin-top:10px;
+ color:var(--green)
+}
+dialog{
+ color:inherit;
+ background:var(--paper);
+ width:min(94%,440px);
+ padding:24px;
+ border:0;
+ border-radius:18px;
+ box-shadow:0 30px 90px #10271f40
+}
+dialog::backdrop{background:#0c211ec2}
+dialog p{margin:14px 0 20px}
+dialog .tools{justify-content:flex-end}
+#zoom{width:min(95vw,84vh,920px);padding:12px}
+#zoom .row{padding:0 4px 10px}
+@media(forced-colors:active){
+ .palette span{border:1px solid ButtonText}
+ .palette input:checked+span{border:6px double Highlight}
+}
+@media(min-width:861px) and (min-height:710px){
+ #preview{position:sticky;top:12px}
+ #card{max-width:calc(100vh - 252px)}
+}
+@media(min-width:861px) and (max-height:850px){
+ main{margin-top:22px}
+ header{min-height:64px}
+ #preview{padding-block:9px 16px}
+ #card{margin-block:8px 16px}
+ .field{margin-top:15px}
+}
+@media(max-width:1030px){
+ #looks>.primary{flex:1;padding-inline:12px}
+ .palette{gap:0}
+}
+@media(max-width:860px){
+ .top{position:sticky;top:0}
+ header{min-height:60px}
+ .brand span{display:none}
+ nav{display:flex;justify-content:space-around}
+ nav a{flex:1}
+ main{
+  grid-template-columns:100%;
+  grid-template-areas:"art" "edit" "caption";
+  width:min(92%,580px);
+  margin-top:20px
+ }
+ section,aside{scroll-margin-top:118px}
+ input[type=text],textarea{font-size:16px}
+}
+@media(max-width:520px){
+ .brand{font-size:20px;gap:5px}
+ .brand svg{width:29px}
+ #save{margin:0;font-size:12px}
+ #reset{font-size:0;gap:0}
+ #preview{padding:8px 12px 16px;border-radius:16px}
+ #card{margin:6px auto 18px}
+ #looks{display:grid;gap:14px}
+ #looks fieldset{
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+ }
+ legend{float:left;margin:0}
+ #themeName{display:block;margin:0}
+ .palette label{width:clamp(32px,10vw,40px)}
+ .palette span{width:25px;height:25px}
+ h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  transition:none!important;
+  animation:none!important
+ }
+}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="problem" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="9"/>
+  <path d="M12 7v6m0 4v-.3"/>
+ </symbol>
+ <symbol id="build" viewBox="0 0 24 24">
+  <path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+ </symbol>
+ <symbol id="result" viewBox="0 0 24 24">
+  <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+ </symbol>
+</svg>
+
+<div class="top">
+ <header>
+  <div class="brand">
+   <svg viewBox="0 0 36 36" aria-hidden="true" style="stroke-width:4.2">
+    <path d="M18 3v30M3 18h30M5 10l26 16M5 26l26-16M10 5l16 26M10 31 26 5"/>
+    <circle cx="18" cy="18" r="3.5" fill="#dcfa97" stroke="none"/>
+   </svg>
+   ProgressPetal
+   <span>Story studio</span>
+  </div>
+  <div class="tools">
+   <span id="save" role="status"></span>
+   <button class="outline" id="reset" aria-label="Reset story" title="Reset story">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+    </svg>
+    Reset
+   </button>
+  </div>
+ </header>
+ <nav aria-label="Jump to">
+  <a href="#preview">Preview</a>
+  <a href="#editor">Edit</a>
+  <a href="#caption">Caption</a>
+ </nav>
+</div>
+
+<p id="warning" role="alert" hidden></p>
+
+<main>
+ <section id="editor" aria-labelledby="title">
+  <div class="row">
+   <h1 id="title">Story editor</h1>
+   <span id="demo">Fictional demo</span>
+   <button id="example" hidden>Load demo</button>
+  </div>
+  <div id="fields"></div>
+ </section>
+
+ <aside id="preview" aria-label="Story preview">
+  <div class="row">
+   <span class="live">Live preview</span>
+   <div class="tools">
+    <small>1080 × 1080</small>
+    <button id="expand" class="square" aria-label="Enlarge preview" title="Enlarge preview">
+     <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>
+     </svg>
+    </button>
+   </div>
+  </div>
+
+  <canvas id="card" width="1080" height="1080"
+   role="img" aria-describedby="alt" aria-label="Story card">
+   Your browser needs canvas support to display the story card.
+  </canvas>
+  <p class="sr" id="alt"></p>
+
+  <div class="row" id="looks">
+   <fieldset>
+    <legend>Theme <span id="themeName"></span></legend>
+    <div class="palette" id="colors"></div>
+   </fieldset>
+
+   <button id="download" class="primary" aria-describedby="notice">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+    </svg>
+    Download PNG
+   </button>
+  </div>
+  <p id="notice" role="status" hidden></p>
+ </aside>
+
+ <section id="caption" aria-labelledby="captionTitle">
+  <div class="row">
+   <h2 id="captionTitle">
+    <label for="copyText">Caption</label>
+   </h2>
+   <button id="regenerate">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M4 10a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 5a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/>
+    </svg>
+    Regenerate
+   </button>
+  </div>
+
+  <textarea id="copyText" dir="auto" rows="8"
+   aria-describedby="mode"
+   placeholder="Add project details or write your own caption."></textarea>
+
+  <div class="row">
+   <small id="mode"></small>
+   <button class="outline" id="copy">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+     <rect x="8" y="8" width="12" height="13" rx="2"/>
+     <path d="M15 5V3H4v12h1"/>
+    </svg>
+    Copy caption
+   </button>
+  </div>
+  <p id="feedback" role="status"></p>
+ </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="question" aria-describedby="detail">
+ <h2 id="question"></h2>
+ <p id="detail"></p>
+ <div class="tools">
+  <button id="cancel" autofocus>Cancel</button>
+  <button id="accept" class="primary"></button>
+ </div>
+</dialog>
+
+<dialog id="zoom" aria-labelledby="zoomTitle">
+ <div class="row">
+  <h2 id="zoomTitle">Story preview</h2>
+  <button id="closeZoom" class="outline">Close</button>
+ </div>
+ <canvas id="large" width="1080" height="1080"
+  role="img" aria-label="Enlarged card" aria-describedby="alt"></canvas>
+</dialog>
+
+<noscript>
+ Enable JavaScript to edit and export your story.
+ All processing happens in this browser.
+</noscript>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+/* Project fields and clearly fictional starter content. */
+
+const fields = [
+ ["name","Project name",48,
+  "What are you working on?",
+  "Trailnote"],
+
+ ["summary","Summary",100,
+  "Describe it in one sentence.",
+  "A pocket journal for offline hikes."],
+
+ ["problem","Problem",140,
+  "What kept getting in the way?",
+  "I kept losing trail notes in my camera roll."],
+
+ ["build","Build",140,
+  "What did you make or change?",
+  "I built a map that pairs trail photos with notes, even offline."],
+
+ ["result","Result",140,
+  "What changed or what did you learn?",
+  "I can retrace a hike without a signal."],
+
+ ["stack","Stack",90,
+  "Tools, separated by commas",
+  "SwiftUI, MapKit, SQLite"]
+];
+
+/* Sky, horizon, sun, far ridge, middle ridge, near ridge, ink, accent. */
+
+const themes = {
+ Alpine:[
+  "#91d6bb","#fff4b9","#fffde4","#99bc8d",
+  "#528f75","#256655","#0b352e","#dbfb97"
+ ],
+ Ember:[
+  "#f5a379","#ffe5ac","#fff8d2","#e49764",
+  "#ac5744","#733833","#3c2027","#ffca86"
+ ],
+ Lagoon:[
+  "#89d6f4","#ebf7da","#fffcd5","#87b9c8",
+  "#438ba9","#246380","#0b2c48","#95eeff"
+ ],
+ Iris:[
+  "#b5abed","#ffdecd","#fff6ea","#bb9dcd",
+  "#8869a4","#594482","#271f48","#e4c3ff"
+ ],
+ Rose:[
+  "#f9aeca","#ffe3c6","#fff6df","#d798a0",
+  "#a75978","#753258","#411c36","#ffbadb"
+ ]
+};
+
+const key = "ProgressPetal.story.v1";
+const card = $("card");
+const caption = $("copyText");
+const parts = fields.slice(2,5);
+
+/* Local state and persistence. */
+
+function fresh(demo){
+ const s = {theme:"Alpine",demo,manual:null};
+
+ for(const [id,,,,example] of fields){
+  s[id] = demo ? example : "";
+ }
+ return s;
+}
+
+function storageError(){
+ $("save").textContent = "Not saved";
+ $("save").className = "bad";
+ $("warning").hidden = false;
+ $("warning").textContent =
+  "This browser could not save your draft. Keep this tab open and copy your text before leaving.";
+}
+
+function load(){
+ try{
+  const raw = localStorage.getItem(key);
+
+  if(raw === null) return fresh(true);
+
+  const s = JSON.parse(raw);
+
+  const valid =
+   s &&
+   Object.keys(themes).includes(s.theme) &&
+   typeof s.demo === "boolean" &&
+   (s.manual === null || typeof s.manual === "string") &&
+   fields.every(([id,,max]) =>
+    typeof s[id] === "string" && s[id].length <= max
+   );
+
+  if(!valid) throw Error("Invalid saved draft");
+
+  return s;
+ }catch{
+  $("warning").hidden = false;
+  $("warning").textContent =
+   "Could not read a saved story. Editing will start a new local draft.";
+  $("save").textContent = "Unsaved";
+  $("save").className = "bad";
+
+  return fresh(true);
+ }
+}
+
+let state = load();
+
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify(state));
+  $("warning").hidden = true;
+  $("save").className = "";
+
+  if($("save").textContent !== "Saved locally"){
+   $("save").textContent = "Saved locally";
+  }
+ }catch{
+  storageError();
+ }
+}
+
+/* Only user-provided text is used in generated captions. */
+
+const clean = id => state[id].trim().replace(/\s+/g," ");
+
+function generated(){
+ const head = [clean("name"),clean("summary")]
+  .filter(Boolean)
+  .join(" — ");
+
+ const lines = parts.map(([id]) => clean(id));
+
+ return [
+  state.demo ? "Fictional demo" : "",
+  head,
+  ...lines,
+  clean("stack") ? "Built with " + clean("stack") : ""
+ ].filter(Boolean).join("\n\n");
+}
+
+/* Create the editor with safe DOM methods. */
+
+for(const [id,title,max,placeholder] of fields){
+ const label = document.createElement("label");
+ const row = document.createElement("span");
+ const name = document.createElement("span");
+ const counter = document.createElement("small");
+
+ const multi = parts.some(p => p[0] === id);
+ const input = document.createElement(multi ? "textarea" : "input");
+
+ label.className = "field";
+ row.className = "row";
+ name.className = "label";
+
+ if(multi){
+  const ns = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(ns,"svg");
+  const use = document.createElementNS(ns,"use");
+
+  use.setAttribute("href","#" + id);
+  icon.setAttribute("aria-hidden","true");
+  icon.append(use);
+  name.append(icon);
+
+  input.rows = 2;
+ }else{
+  input.type = "text";
+ }
+
+ name.append(title);
+
+ counter.className = "count";
+ counter.id = "count-" + id;
+
+ row.append(name,counter);
+
+ input.id = "field-" + id;
+ input.dir = "auto";
+ input.placeholder = placeholder;
+ input.maxLength = max;
+ input.setAttribute("aria-describedby",counter.id);
+
+ input.oninput = () => {
+  state[id] = input.value;
+
+  if(state.demo && !fields.some(
+   ([k,,,,sample]) => clean(k) === sample
+  )){
+   state.demo = false;
+  }
+
+  update();
+ };
+
+ label.append(row,input);
+ $("fields").append(label);
+}
+
+/* Native radio controls provide keyboard navigation. */
+
+for(const [name,p] of Object.entries(themes)){
+ const label = document.createElement("label");
+ const radio = document.createElement("input");
+ const dot = document.createElement("span");
+
+ label.title = name;
+ radio.type = "radio";
+ radio.name = "theme";
+ radio.id = "theme-" + name;
+ radio.setAttribute("aria-label",name);
+
+ dot.style.background =
+  "linear-gradient(140deg," + p[0] + " 49%," + p[6] + " 50%)";
+
+ radio.onchange = () => {
+  state.theme = name;
+  update();
+ };
+
+ label.append(radio,dot);
+ $("colors").append(label);
+}
+
+/* Original procedural landscape, cached between text edits. */
+
+const art = document.createElement("canvas");
+art.width = art.height = 1080;
+
+let painted = "";
+
+function landscape(p){
+ const g = art.getContext("2d");
+
+ let seed = 92;
+
+ const rand = () =>
+  (seed = seed * 16807 % 2147483647) / 2147483647;
+
+ const poly = (color,...pts) => {
+  g.fillStyle = color;
+  g.beginPath();
+
+  for(const [x,y] of pts){
+   g.lineTo(x,y);
+  }
+
+  g.closePath();
+  g.fill();
+ };
+
+ const sky = g.createLinearGradient(0,0,0,410);
+ sky.addColorStop(0,p[0]);
+ sky.addColorStop(1,p[1]);
+
+ g.fillStyle = sky;
+ g.fillRect(0,0,1080,1080);
+
+ /* Sun */
+
+ g.fillStyle = p[2];
+ g.beginPath();
+ g.arc(890,244,109,0,Math.PI*2);
+ g.fill();
+
+ /* Birds */
+
+ for(const [x,y,w] of [
+  [788,171,33],
+  [832,126,22],
+  [839,195,16]
+ ]){
+  poly(
+   p[6],
+   [x-w/2,y-5],
+   [x,y],
+   [x+w/2,y-8],
+   [x+3,y+2],
+   [x,y+6],
+   [x-4,y+1]
+  );
+ }
+
+ function tree(x,y,h,c){
+  g.fillStyle = c;
+  g.fillRect(x-h*.011,y-h,h*.022,h);
+
+  for(let j=1;j<=7;j++){
+   const t = j/8;
+   const w = h*(.012+t*.17)*(.8+rand()*.42);
+   const b = y-h+t*h;
+
+   poly(
+    c,
+    [x,b-h*.17],
+    [x+w*.6,b],
+    [x+w,b+h*.06],
+    [x,b],
+    [x-w,b+h*.07],
+    [x-w*.45,b-h*.02]
+   );
+  }
+ }
+
+ function ridge(color,points,trees=0){
+  const edge = [];
+  let noise = 0;
+
+  for(let i=1;i<points.length;i++){
+   const [a,b] = points[i-1];
+   const [c,d] = points[i];
+
+   for(let x=a;x<c;x+=3){
+    noise = noise*.8+(rand()-.5)*9;
+
+    const y = b+(d-b)*(x-a)/(c-a)+noise;
+
+    edge.push([x,y]);
+
+    if(trees){
+     tree(x,y+3,trees*(.25+rand()*.8),color);
+    }
+   }
+  }
+
+  poly(color,...edge,[1080,540],[0,540]);
+ }
+
+ /* Distant mountain silhouettes */
+
+ ridge(p[3],[
+  [0,313],[118,368],[242,324],[338,357],
+  [392,340],[535,398],[705,321],[751,337],
+  [858,282],[908,310],[934,295],[1083,347]
+ ]);
+
+ poly(
+  p[1],
+  [858,285],[807,333],[839,316],
+  [848,324],[859,303],[880,313]
+ );
+
+ ridge(p[4],[
+  [0,293],[183,352],[226,347],[420,419],
+  [491,394],[545,411],[704,363],[741,370],
+  [997,281],[1083,308]
+ ]);
+
+ ridge(p[5],[
+  [0,343],[165,387],[207,378],[427,437],
+  [648,432],[850,389],[1083,342]
+ ],15);
+
+ /* Lake and sun reflections */
+
+ g.fillStyle = p[3];
+ g.fillRect(0,430,1080,104);
+
+ for(let i=0;i<550;i++){
+  const x = rand()*1080;
+
+  g.fillStyle = Math.abs(x-657)<rand()*123 ? p[1] : p[4];
+
+  g.fillRect(
+   x,
+   430+rand()*80,
+   rand()*72+5,
+   rand()*3
+  );
+ }
+
+ /* Foreground forest */
+
+ ridge(p[6],[
+  [0,387],[190,439],[287,457],[389,484],
+  [668,511],[801,465],[950,435],[1083,414]
+ ],27);
+
+ for(let i=0;i<42;i++){
+  const x = rand()**1.55;
+
+  tree(
+   i%2 ? x*325 : 1080-x*325,
+   439+x*61,
+   (1-x)*rand()*99+25,
+   p[6]
+  );
+ }
+
+ for(const [x,y,h] of [
+  [22,435,149],
+  [68,448,95],
+  [136,466,118],
+  [971,450,104],
+  [1029,436,171],
+  [1074,431,103]
+ ]){
+  tree(x,y,h,p[6]);
+ }
+
+ g.fillStyle = p[6];
+ g.fillRect(0,517,1080,563);
+
+ /* Subtle print texture. The same seed keeps the artwork stable. */
+
+ const grain = g.getImageData(0,0,1080,1080);
+
+ for(let i=0;i<grain.data.length;i+=4){
+  const n = (rand()-.5)*(i<1080*517*4 ? 14 : 6);
+
+  for(let j=0;j<3;j++){
+   grain.data[i+j] += n;
+  }
+ }
+
+ g.putImageData(grain,0,0);
+ painted = state.theme;
+}
+
+/* Unicode-aware text wrapping with a code-point fallback. */
+
+const segmenter = typeof Intl.Segmenter === "function"
+ ? new Intl.Segmenter(undefined,{granularity:"grapheme"})
+ : null;
+
+function wrap(ctx,str,width,hard=false){
+ const lines = [];
+ let line = "";
+
+ const fits = s => ctx.measureText(s).width <= width;
+
+ for(const word of (hard ? [str] : str.split(" "))){
+  const next = line ? line+" "+word : word;
+
+  if(fits(next)){
+   line = next;
+   continue;
+  }
+
+  if(line) lines.push(line);
+  line = "";
+
+  if(fits(word)){
+   line = word;
+   continue;
+  }
+
+  const chars = segmenter
+   ? Array.from(segmenter.segment(word),x=>x.segment)
+   : Array.from(word);
+
+  for(const char of chars){
+   if(line && !fits(line+char)){
+    lines.push(line);
+    line = "";
+   }
+
+   line += char;
+  }
+ }
+
+ if(line) lines.push(line);
+
+ return lines;
+}
+
+/* The live preview and the exported PNG share this canvas. */
+
+function draw(){
+ const ctx = card.getContext("2d");
+ const p = themes[state.theme];
+ const ink = p[6];
+ const accent = p[7];
+ const white = "#fffdf5";
+
+ if(painted !== state.theme){
+  landscape(p);
+ }
+
+ ctx.drawImage(art,0,0);
+ ctx.textBaseline = "middle";
+ ctx.textAlign = "left";
+
+ const overflow = [];
+
+ const font = (size,bold=false) => {
+  ctx.font = (bold ? "bold " : "") + size + "px Arial, sans-serif";
+ };
+
+ /* Find the largest font size that fits the available rectangle. */
+
+ function block(label,value,x,y,w,h,max,min,bold=false){
+  if(!value) return;
+
+  const leading = bold ? 1.08 : 1.2;
+
+  let low = min;
+  let high = max;
+  let chosen = min;
+
+  while(low<=high){
+   const size = high===max ? max : Math.floor((low+high)/2);
+
+   font(size,bold);
+
+   const required =
+    wrap(ctx,value,w).length * Math.ceil(size*leading);
+
+   if(required<=h){
+    chosen = size;
+    low = size+1;
+   }else{
+    high = size-1;
+   }
+  }
+
+  font(chosen,bold);
+
+  const step = Math.ceil(chosen*leading);
+  let lines = wrap(ctx,value,w);
+  const cap = Math.floor(h/step);
+
+  /* A second pass handles unusually long word combinations. */
+
+  if(lines.length>cap){
+   lines = wrap(ctx,value,w,true).map(s=>s.trim());
+  }
+
+  /* Never silently export a truncated story. */
+
+  if(lines.length>cap){
+   overflow.push(label);
+   lines = lines.slice(0,cap);
+   lines[cap-1] += "…";
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x-6,y-3,w+12,h+6);
+  ctx.clip();
+
+  lines.forEach((line,i)=>{
+   const center = y+(h+(2*i+1-lines.length)*step)/2;
+   ctx.fillText(line,x,center,w);
+  });
+
+  ctx.restore();
+ }
+
+ function stroke(path,color,width=3){
+  ctx.beginPath();
+
+  path.forEach(([x,y])=>ctx.lineTo(x,y));
+
+  ctx.strokeStyle = color;
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.lineWidth = width;
+  ctx.stroke();
+ }
+
+ function sunburst(x,y,r,color){
+  for(let i=0;i<6;i++){
+   const a = i*Math.PI/6;
+   const dx = r*Math.cos(a);
+   const dy = r*Math.sin(a);
+
+   stroke(
+    [[x-dx,y-dy],[x+dx,y+dy]],
+    color,
+    r*.23
+   );
+  }
+ }
+
+ /* Poster header */
+
+ ctx.fillStyle = ink;
+ sunburst(82,62,17,ink);
+
+ font(26,true);
+ ctx.fillText("BUILD LOG",118,64);
+
+ if(state.demo){
+  ctx.textAlign = "right";
+  ctx.fillText("FICTIONAL DEMO",1016,64);
+  ctx.textAlign = "left";
+ }
+
+ const rows = parts.filter(([id])=>clean(id));
+
+ block(
+  "project name",
+  clean("name") || "Your project",
+  62,94,690,128,118,30,true
+ );
+
+ block(
+  "summary",
+  clean("summary"),
+  66,220,685,88,38,18
+ );
+
+ ctx.fillStyle = white;
+
+ const stack = clean("stack");
+ const bottom = stack ? 924 : 1024;
+
+ if(!rows.length){
+  block(
+   "guide",
+   "Add a problem, build or result to start your story.",
+   68,555,910,300,48,28
+  );
+ }
+
+ const height = (bottom-526)/Math.max(1,rows.length);
+
+ const icons = {
+  problem:[[0,-9],[0,2]],
+
+  build:[
+   [-18,-7],[0,-16],[18,-7],[0,2],[-18,-7]
+  ],
+
+  result:[
+   [0,-18],[5,-5],[18,0],[5,5],
+   [0,18],[-5,5],[-18,0],[-5,-5],[0,-18]
+  ]
+ };
+
+ /* Problem, build and result rows. */
+
+ rows.forEach(([id,label],i)=>{
+  const top = 526+i*height;
+  const solo = rows.length===1;
+  const mid = top+(solo ? 64 : height/2);
+
+  if(i){
+   stroke([[66,top],[1014,top]],"#ffffff40",2);
+  }
+
+  ctx.save();
+  ctx.translate(84,mid);
+  stroke(icons[id],accent);
+
+  if(id==="problem"){
+   ctx.beginPath();
+   ctx.arc(0,0,17,0,Math.PI*2);
+   ctx.stroke();
+
+   stroke([[0,9],[0,9.5]],accent,4);
+  }
+
+  if(id==="build"){
+   for(const y of [1,9]){
+    stroke([[-18,y],[0,y+9],[18,y]],accent);
+   }
+  }
+
+  ctx.restore();
+
+  font(30,true);
+  ctx.fillStyle = accent;
+  ctx.fillText(label,123,mid);
+
+  ctx.fillStyle = white;
+
+  if(solo){
+   block(
+    label,clean(id),
+    66,top+109,945,height-148,58,18
+   );
+  }else{
+   block(
+    label,clean(id),
+    299,top+9,712,height-18,
+    rows.length===3 ? 36 : 42,
+    18
+   );
+  }
+ });
+
+ /* Stack pills switch to wrapped text when space is limited. */
+
+ if(stack){
+  stroke([[66,bottom],[1014,bottom]],"#ffffff40",2);
+
+  const tags = stack.split(",")
+   .map(s=>s.trim())
+   .filter(Boolean);
+
+  font(28,true);
+
+  const widths = tags.map(t=>ctx.measureText(t).width+48);
+
+  if(tags.length && widths.reduce((a,b)=>a+b+14,0)<870){
+   let x = 66;
+
+   tags.forEach((t,i)=>{
+    const w = widths[i];
+
+    ctx.beginPath();
+    ctx.arc(x+29,998,29,Math.PI/2,Math.PI*1.5);
+    ctx.arc(x+w-29,998,29,-Math.PI/2,Math.PI/2);
+    ctx.closePath();
+
+    ctx.fillStyle = "#ffffff18";
+    ctx.fill();
+
+    ctx.fillStyle = white;
+    ctx.fillText(t,x+24,999);
+
+    x += w+14;
+   });
+  }else{
+   block("stack",stack,66,938,870,116,31,18);
+  }
+
+  sunburst(990,998,23,accent);
+ }
+
+ if(overflow.length){
+  return "Shorten "+overflow.join(", ")+" to fit the card before downloading.";
+ }
+
+ if(!clean("name") || !rows.length){
+  return "To download, add a project name and at least one problem, build or result.";
+ }
+
+ return "";
+}
+
+/* Synchronize the editor, caption and preview. */
+
+function message(value){
+ $("notice").textContent = value;
+ $("notice").hidden = !value;
+}
+
+function captionStatus(){
+ const auto = state.manual===null;
+
+ $("mode").textContent = auto
+  ? "Updates as you type. Edit to customize."
+  : "Custom caption. Project edits won’t change it.";
+
+ $("regenerate").disabled = auto;
+ $("copy").disabled = !caption.value.trim();
+ $("feedback").textContent = "";
+}
+
+function update(persist=true){
+ for(const [id,,max] of fields){
+  const n = state[id].length;
+
+  $("count-"+id).textContent = n+" / "+max;
+  $("count-"+id).className = n===max ? "count bad" : "count";
+ }
+
+ $("demo").hidden = !state.demo;
+
+ $("example").hidden =
+  fields.some(([id])=>state[id]) || state.manual!==null;
+
+ $("themeName").textContent = state.theme;
+
+ const text = generated();
+
+ const description = fields
+  .filter(([id])=>clean(id))
+  .map(([id,title])=>title+" — "+clean(id));
+
+ if(state.demo){
+  description.unshift("Fictional demo");
+ }
+
+ $("alt").textContent = description.join(". ") ||
+  "Empty story. Add your project details in the editor.";
+
+ if(state.manual===null){
+  caption.value = text;
+ }
+
+ captionStatus();
+
+ if(persist) save();
+
+ try{
+  const error = draw();
+
+  message(error);
+
+  $("download").disabled = !!error;
+  $("expand").disabled = false;
+ }catch{
+  message(
+   "Canvas preview unavailable. Try a browser with canvas enabled. You can still edit and copy the caption."
+  );
+
+  $("download").disabled = true;
+  $("expand").disabled = true;
+ }
+}
+
+function fill(persist=true){
+ for(const [id] of fields){
+  $("field-"+id).value = state[id];
+ }
+
+ $("theme-"+state.theme).checked = true;
+
+ caption.value = state.manual ?? generated();
+
+ update(persist);
+}
+
+/* Preserve manual caption edits until the user regenerates. */
+
+caption.oninput = ()=>{
+ state.manual = caption.value;
+ captionStatus();
+ save();
+};
+
+/* Confirmation dialogs protect existing work. */
+
+function ask(title,detail,label,action){
+ const dialog = $("confirm");
+
+ $("question").textContent = title;
+ $("detail").textContent = detail;
+ $("accept").textContent = label;
+
+ $("accept").onclick = ()=>{
+  dialog.close();
+  action();
+ };
+
+ $("cancel").onclick = ()=>dialog.close();
+
+ if(typeof dialog.showModal === "function"){
+  dialog.showModal();
+ }else if(window.confirm(title+"\n\n"+detail)){
+  action();
+ }
+}
+
+$("reset").onclick = ()=>ask(
+ "Clear this story?",
+ "This clears the project, caption and theme on this device. You can load the fictional demo again.",
+ "Clear story",
+ ()=>{
+  state = fresh(false);
+  fill();
+  $("field-name").focus();
+ }
+);
+
+$("example").onclick = ()=>{
+ state = fresh(true);
+ fill();
+};
+
+$("regenerate").onclick = ()=>ask(
+ "Replace your caption?",
+ "Your custom text will be replaced with the latest project details.",
+ "Regenerate",
+ ()=>{
+  state.manual = null;
+  update();
+  caption.focus();
+ }
+);
+
+/* Clipboard API, legacy copy and manual selection fallback. */
+
+$("copy").onclick = async()=>{
+ const value = caption.value;
+
+ if(!value.trim()) return;
+
+ let ok = false;
+
+ try{
+  await navigator.clipboard.writeText(value);
+  ok = true;
+ }catch{
+  if(caption.value!==value) return;
+
+  caption.focus();
+  caption.select();
+
+  try{
+   ok = document.execCommand("copy");
+  }catch{
+   ok = false;
+  }
+ }
+
+ if(caption.value===value){
+  $("feedback").textContent = ok
+   ? "Caption copied."
+   : "Text selected. Press Ctrl+C or ⌘C, or use your device’s Copy command.";
+ }
+};
+
+/* Expanded preview */
+
+$("expand").onclick = ()=>{
+ try{
+  $("large").getContext("2d").drawImage(card,0,0);
+  $("zoom").showModal();
+ }catch{
+  message(
+   "Could not enlarge the preview. The original card is still available."
+  );
+ }
+};
+
+$("closeZoom").onclick = ()=>$("zoom").close();
+
+/* Export the exact preview as a 1080 × 1080 PNG. */
+
+$("download").onclick = ()=>{
+ const filename = clean("name")
+  .replace(/[^\p{L}\p{N}]+/gu,"-")
+  .replace(/^-|-$/g,"") || "project";
+
+ const fail = ()=>message(
+  "PNG export failed. Try saving the preview with a right-click or long press."
+ );
+
+ try{
+  card.toBlob(blob=>{
+   if(!blob){
+    fail();
+    return;
+   }
+
+   try{
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = filename+"-story.png";
+
+    document.body.append(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+   }catch{
+    fail();
+   }
+  },"image/png");
+ }catch{
+  fail();
+ }
+};
+
+/* Start without overwriting an unreadable existing draft. */
+
+fill($("warning").hidden);
+</script>
+</body>
+</html>
